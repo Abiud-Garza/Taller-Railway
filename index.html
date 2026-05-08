@@ -1,0 +1,1709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoTaller Pro — Sistema de Gestión</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ── RESET & ROOT ─────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:       #0d0f14;
+      --surface:  #151820;
+      --card:     #1c202d;
+      --border:   #252a38;
+      --accent:   #f5a623;
+      --accent2:  #e8380d;
+      --text:     #e8eaf0;
+      --muted:    #6b7280;
+      --success:  #22c55e;
+      --danger:   #ef4444;
+      --info:     #3b82f6;
+      --radius:   10px;
+      --font-head: 'Bebas Neue', sans-serif;
+      --font-body: 'Barlow', sans-serif;
+      --font-cond: 'Barlow Condensed', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 15px;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ─────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── LOGIN SCREEN ──────────────────────────── */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(245,166,35,0.18) 0%, transparent 70%),
+        var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #login-screen::before {
+      content: 'TALLER';
+      font-family: var(--font-head);
+      font-size: 28vw;
+      color: rgba(255,255,255,0.015);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      pointer-events: none;
+      letter-spacing: -0.02em;
+    }
+
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 400px;
+      position: relative;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      border-radius: 16px 16px 0 0;
+    }
+
+    .login-logo {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .login-logo .icon {
+      font-size: 42px;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .login-logo h1 {
+      font-family: var(--font-head);
+      font-size: 36px;
+      letter-spacing: 2px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .login-logo span {
+      color: var(--accent);
+    }
+
+    .login-logo p {
+      font-family: var(--font-cond);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+
+    .form-group { margin-bottom: 18px; }
+
+    .form-group label {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245,166,35,0.12);
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: var(--radius);
+      color: #fff;
+      font-family: var(--font-head);
+      font-size: 20px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+      margin-top: 8px;
+    }
+
+    .btn-login:hover { opacity: .9; transform: translateY(-1px); }
+
+    .login-error {
+      display: none;
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5;
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: 14px;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    /* ── APP SHELL ─────────────────────────────── */
+    #app { display: none; min-height: 100vh; }
+
+    /* ── SIDEBAR ───────────────────────────────── */
+    .sidebar {
+      position: fixed;
+      left: 0; top: 0; bottom: 0;
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      overflow: hidden;
+    }
+
+    .sidebar-brand {
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-brand h2 {
+      font-family: var(--font-head);
+      font-size: 26px;
+      letter-spacing: 1.5px;
+      line-height: 1;
+    }
+
+    .sidebar-brand h2 span { color: var(--accent); }
+
+    .sidebar-brand p {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+      font-family: var(--font-cond);
+    }
+
+    .sidebar-user {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-avatar {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .user-info { flex: 1; min-width: 0; }
+    .user-name {
+      font-weight: 600;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-role {
+      font-size: 11px;
+      color: var(--accent);
+      font-family: var(--font-cond);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .sidebar-nav { flex: 1; padding: 16px 0; overflow-y: auto; }
+
+    .nav-section {
+      font-family: var(--font-cond);
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 10px 20px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 20px;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      color: var(--muted);
+    }
+
+    .nav-item:hover { background: rgba(255,255,255,.04); color: var(--text); }
+    .nav-item.active {
+      background: rgba(245,166,35,.08);
+      color: var(--accent);
+      border-left-color: var(--accent);
+    }
+
+    .nav-item .nav-icon { font-size: 18px; width: 22px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: var(--font-body);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239,68,68,.1);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    /* ── MAIN CONTENT ──────────────────────────── */
+    .main {
+      margin-left: 240px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      padding: 20px 32px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      position: sticky; top: 0;
+      z-index: 50;
+    }
+
+    .page-title {
+      font-family: var(--font-head);
+      font-size: 28px;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .topbar-actions { display: flex; gap: 10px; }
+
+    .content { padding: 28px 32px; flex: 1; }
+
+    /* ── CARDS / STATS ─────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color .2s;
+    }
+
+    .stat-card:hover { border-color: var(--accent); }
+
+    .stat-label {
+      font-family: var(--font-cond);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-head);
+      font-size: 38px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .stat-icon { font-size: 22px; margin-bottom: 4px; }
+
+    /* ── TABLE ─────────────────────────────────── */
+    .table-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .table-header h3 {
+      font-family: var(--font-cond);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .5px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+    }
+
+    .search-box input {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      width: 180px;
+    }
+
+    .search-box input::placeholder { color: var(--muted); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead th {
+      padding: 12px 24px;
+      text-align: left;
+      font-family: var(--font-cond);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255,255,255,.04);
+      transition: background .15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: rgba(255,255,255,.03); }
+
+    tbody td {
+      padding: 14px 24px;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+
+    /* ── BUTTONS ───────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      border: none;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      color: #fff;
+    }
+
+    .btn-primary:hover { opacity: .9; transform: translateY(-1px); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover { background: rgba(255,255,255,.06); border-color: var(--muted); }
+
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+
+    .btn-danger {
+      background: rgba(239,68,68,.15);
+      border: 1px solid rgba(239,68,68,.3);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover { background: rgba(239,68,68,.25); }
+
+    .btn-success {
+      background: rgba(34,197,94,.15);
+      border: 1px solid rgba(34,197,94,.3);
+      color: #86efac;
+    }
+
+    /* ── BADGES ────────────────────────────────── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-family: var(--font-cond);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge-pendiente { background: rgba(245,166,35,.15); color: var(--accent); }
+    .badge-proceso { background: rgba(59,130,246,.15); color: #93c5fd; }
+    .badge-completada { background: rgba(34,197,94,.15); color: #86efac; }
+    .badge-cancelada { background: rgba(239,68,68,.15); color: #fca5a5; }
+
+    /* ── MODAL ─────────────────────────────────── */
+    #modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    #modal-overlay.open { display: flex; }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 40px 80px rgba(0,0,0,.7);
+      animation: modalIn .2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.96) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h3 {
+      font-family: var(--font-head);
+      font-size: 22px;
+      letter-spacing: 1px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all .2s;
+    }
+
+    .modal-close:hover { color: var(--text); background: rgba(255,255,255,.06); }
+
+    .modal-body { padding: 24px; }
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ── FORM ELEMENTS ─────────────────────────── */
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-family: var(--font-cond);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--font-body);
+      font-size: 14px;
+      outline: none;
+      transition: border-color .2s;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .field select option { background: var(--card); }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+    /* ── DETAIL VIEW ───────────────────────────── */
+    .detail-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+      transition: all .2s;
+      flex-shrink: 0;
+    }
+
+    .back-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .section-grid { display: grid; gap: 20px; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .info-item { }
+    .info-item .info-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-family: var(--font-cond);
+      margin-bottom: 4px;
+    }
+
+    .info-item .info-value { font-weight: 600; font-size: 15px; }
+
+    /* ── EMPTY / LOADING ───────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--muted);
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── TOAST ─────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 2000;
+      box-shadow: 0 8px 30px rgba(0,0,0,.5);
+      max-width: 320px;
+      animation: toastIn .25s ease;
+    }
+
+    #toast.show { display: flex; }
+    #toast.success { border-left: 3px solid var(--success); }
+    #toast.error { border-left: 3px solid var(--danger); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ────────────────────────────── */
+    @media (max-width: 900px) {
+      .sidebar { width: 200px; }
+      .main { margin-left: 200px; }
+    }
+
+    @media (max-width: 640px) {
+      .sidebar { display: none; }
+      .main { margin-left: 0; }
+      .content { padding: 20px 16px; }
+      .topbar { padding: 16px; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+    }
+
+    /* ── UTILITY ───────────────────────────────── */
+    .hidden { display: none !important; }
+    .text-muted { color: var(--muted); }
+    .text-accent { color: var(--accent); }
+    .text-success { color: var(--success); }
+    .text-danger { color: var(--danger); }
+    .flex { display: flex; }
+    .items-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 12px; }
+    .mb-3 { margin-bottom: 16px; }
+    .fw-bold { font-weight: 700; }
+
+    .divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+    .chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(245,166,35,.15);
+      color: var(--accent);
+    }
+
+    .amount {
+      font-family: var(--font-cond);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--success);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ LOGIN ══════════════════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">🔧</span>
+      <h1>AUTO<span>TALLER</span></h1>
+      <p>Sistema de Gestión</p>
+    </div>
+    <div class="form-group">
+      <label>Usuario</label>
+      <input type="text" id="inp-user" placeholder="Ingresa tu usuario" autocomplete="username" onkeypress="if(event.key==='Enter') doLogin()" />
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password" onkeypress="if(event.key==='Enter') doLogin()" />
+    </div>
+    <button class="btn-login" onclick="doLogin()">ENTRAR</button>
+    <div id="login-error" class="login-error">⚠️ Usuario o contraseña incorrectos</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ APP ════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>AUTO<span>TALLER</span></h2>
+      <p>Pro Sistema</p>
+    </div>
+    <div class="sidebar-user">
+      <div class="user-avatar">👤</div>
+      <div class="user-info">
+        <div class="user-name" id="ui-username">—</div>
+        <div class="user-role" id="ui-role">—</div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Principal</div>
+      <div class="nav-item active" onclick="nav('dashboard')">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="nav-section">Gestión</div>
+      <div class="nav-item" onclick="nav('clientes')">
+        <span class="nav-icon">👥</span> Clientes
+      </div>
+      <div class="nav-item" onclick="nav('vehiculos')">
+        <span class="nav-icon">🚗</span> Vehículos
+      </div>
+      <div class="nav-item" onclick="nav('ordenes')">
+        <span class="nav-icon">📋</span> Órdenes
+      </div>
+      <div class="nav-section">Finanzas</div>
+      <div class="nav-item" onclick="nav('pagos')">
+        <span class="nav-icon">💳</span> Pagos
+      </div>
+      <div class="nav-item" onclick="nav('catalogo')">
+        <span class="nav-icon">🗂️</span> Catálogo
+      </div>
+      <div class="nav-item" onclick="nav('historial')">
+        <span class="nav-icon">📜</span> Historial
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()">⬅ Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="page-title">Dashboard</div>
+        <div class="page-subtitle" id="page-subtitle">Resumen general del taller</div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+    <div class="content" id="content">
+      <div class="loading"><div class="spinner"></div> Cargando…</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════ MODAL ══════════════════════════════ -->
+<div id="modal-overlay">
+  <div class="modal-box" id="modal-box"></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ STATE ━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const state = {
+  rol: null, username: null,
+  clientes: [], vehiculos: [], ordenes: [], servicios: [], pagos: [], catalogo: [],
+  page: 'dashboard'
+};
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ HELPERS ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+const $ = id => document.getElementById(id);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+
+function norm(data) {
+  if (Array.isArray(data)) return data.map(norm);
+  if (data && typeof data === 'object')
+    return Object.fromEntries(Object.entries(data).map(([k,v]) => [k.toLowerCase(), norm(v)]));
+  return data;
+}
+
+async function api(url, method = 'GET', body = null) {
+  try {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(url, opts);
+    const text = await res.text();
+    try { return norm(JSON.parse(text)); }
+    catch { return {}; }
+  } catch { return {}; }
+}
+
+function toast(msg, type = 'success') {
+  const t = $('toast');
+  t.textContent = (type === 'success' ? '✅ ' : '❌ ') + msg;
+  t.className = 'show ' + type;
+  setTimeout(() => { t.className = ''; }, 3200);
+}
+
+function modal(html) {
+  $('modal-box').innerHTML = html;
+  $('modal-overlay').classList.add('open');
+}
+function closeModal() { $('modal-overlay').classList.remove('open'); }
+$('modal-overlay').addEventListener('click', e => { if (e.target === $('modal-overlay')) closeModal(); });
+
+function setPage(title, subtitle, actionsHtml = '') {
+  $('page-title').textContent = title;
+  $('page-subtitle').textContent = subtitle;
+  $('topbar-actions').innerHTML = actionsHtml;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const active = document.querySelector(`.nav-item[onclick="nav('${state.page}')"]`);
+  if (active) active.classList.add('active');
+}
+
+function fmt(n) { return new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n || 0); }
+
+function badgeEstatus(e) {
+  return `<span class="badge badge-${e}">${e}</span>`;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ AUTH ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+async function doLogin() {
+  const usuario  = $('inp-user').value.trim();
+  const password = $('inp-pass').value;
+  if (!usuario) { $('login-error').style.display = 'block'; return; }
+
+  const data = await api('auth.php', 'POST', { usuario, password });
+  if (data.success) {
+    state.rol = data.rol;
+    state.username = usuario;
+    $('login-screen').style.display = 'none';
+    $('app').style.display = 'block';
+    $('ui-username').textContent = usuario;
+    $('ui-role').textContent = data.rol;
+    nav('dashboard');
+  } else {
+    $('login-error').innerHTML = '⚠️ ' + (data.error || 'Usuario o contraseña incorrectos');
+    $('login-error').style.display = 'block';
+  }
+}
+
+$('inp-pass').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+
+function doLogout() { location.reload(); }
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ NAVIGATION ━━━━━━━━━━━━━━━━━━━━━━ */
+async function nav(page) {
+  state.page = page;
+  $('content').innerHTML = '<div class="loading"><div class="spinner"></div> Cargando…</div>';
+
+  // Fetch fresh data
+  await refreshData();
+
+  switch(page) {
+    case 'dashboard': renderDashboard(); break;
+    case 'clientes':  renderClientes(); break;
+    case 'vehiculos': renderVehiculos(); break;
+    case 'ordenes':   renderOrdenes(); break;
+    case 'pagos':     renderPagos(); break;
+    case 'catalogo':  renderCatalogo(); break;
+    case 'historial': renderHistorial(); break;
+  }
+}
+
+async function refreshData() {
+  const [cl, ve, or, se, pa, ca] = await Promise.all([
+    api('clientes.php'),
+    api('vehiculos.php'),
+    api('ordenes.php'),
+    api('servicios.php'),
+    api('pagos.php'),
+    api('catalogo_servicios.php')
+  ]);
+  state.clientes  = Array.isArray(cl) ? cl : [];
+  state.vehiculos = Array.isArray(ve) ? ve : [];
+  state.ordenes   = Array.isArray(or) ? or : [];
+  state.servicios = Array.isArray(se) ? se : [];
+  state.pagos     = Array.isArray(pa) ? pa : [];
+  state.catalogo  = Array.isArray(ca) ? ca : [];
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ DASHBOARD ━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderDashboard() {
+  setPage('Dashboard', 'Resumen general del taller');
+
+  const totalIngresos = state.pagos.reduce((s, p) => s + Number(p.monto || 0), 0);
+  const pendientes    = state.ordenes.filter(o => o.estatus === 'pendiente').length;
+  const enproceso     = state.ordenes.filter(o => o.estatus === 'proceso').length;
+
+  let html = `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">👥</div>
+        <div class="stat-label">Clientes</div>
+        <div class="stat-value">${state.clientes.length}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🚗</div>
+        <div class="stat-label">Vehículos</div>
+        <div class="stat-value">${state.vehiculos.length}</div>
+      </div>
+      ${state.rol === 'admin' ? `
+      <div class="stat-card">
+        <div class="stat-icon">📋</div>
+        <div class="stat-label">Órdenes totales</div>
+        <div class="stat-value">${state.ordenes.length}</div>
+      </div>` : ''}
+      <div class="stat-card">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-label">Pendientes</div>
+        <div class="stat-value" style="color:var(--accent)">${pendientes}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🔨</div>
+        <div class="stat-label">En proceso</div>
+        <div class="stat-value" style="color:#93c5fd">${enproceso}</div>
+      </div>
+      ${state.username?.toLowerCase() !== 'maria' ? `
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Ingresos totales</div>
+        <div class="stat-value" style="color:var(--success);font-size:24px">${fmt(totalIngresos)}</div>
+      </div>` : ''}
+    </div>`;
+
+  // Recent orders
+  const recent = [...state.ordenes].slice(0, 8);
+  html += `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Órdenes recientes</h3>
+        <button class="btn btn-primary btn-sm" onclick="nav('ordenes')">Ver todas</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th>Orden</th><th>Fecha</th><th>Cliente</th><th>Vehículo</th><th>Estatus</th><th>Total</th>
+        </tr></thead>
+        <tbody>`;
+
+  if (recent.length === 0) {
+    html += `<tr><td colspan="6"><div class="empty-state"><div class="icon">📋</div><p>Sin órdenes todavía</p></div></td></tr>`;
+  } else {
+    recent.forEach(o => {
+      const cl = state.clientes.find(c => c.id_cliente == o.id_cliente);
+      const ve = state.vehiculos.find(v => v.id_vehiculo == o.id_vehiculo);
+      html += `<tr>
+        <td><span class="chip">#${o.id_orden}</span></td>
+        <td class="text-muted">${o.fecha || '—'}</td>
+        <td>${cl ? cl.nombre : '—'}</td>
+        <td>${ve ? ve.placas : '—'}</td>
+        <td>${badgeEstatus(o.estatus || 'pendiente')}</td>
+        <td class="amount">${fmt(o.total)}</td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ CLIENTES ━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderClientes(filter = '') {
+  const canEdit = state.rol !== 'consultor';
+  setPage('Clientes', `${state.clientes.length} registrados`,
+    canEdit ? `<button class="btn btn-primary" onclick="modalNuevoCliente()">+ Nuevo cliente</button>` : '');
+
+  const lista = filter
+    ? state.clientes.filter(c => c.nombre.toLowerCase().includes(filter.toLowerCase()) || (c.telefono||'').includes(filter))
+    : state.clientes;
+
+  let html = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Lista de clientes</h3>
+        <div class="search-box">
+          🔍 <input placeholder="Buscar…" oninput="renderClientes(this.value)" id="q-cli" value="${filter}" />
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Nombre</th><th>Teléfono</th><th>Vehículos</th><th>Órdenes</th><th></th></tr></thead>
+        <tbody>`;
+
+  if (lista.length === 0) {
+    html += `<tr><td colspan="6"><div class="empty-state"><div class="icon">👥</div><p>No se encontraron clientes</p></div></td></tr>`;
+  } else {
+    lista.forEach(c => {
+      const vehs = state.vehiculos.filter(v => v.id_cliente == c.id_cliente).length;
+      const ords = state.ordenes.filter(o => o.id_cliente == c.id_cliente).length;
+      html += `<tr>
+        <td class="text-muted">#${c.id_cliente}</td>
+        <td class="fw-bold">${c.nombre}</td>
+        <td class="text-muted">${c.telefono || '—'}</td>
+        <td><span class="chip">🚗 ${vehs}</span></td>
+        <td><span class="chip">📋 ${ords}</span></td>
+        <td>
+          <div class="flex gap-2">
+            <button class="btn btn-ghost btn-sm" onclick="verCliente(${c.id_cliente})">Ver</button>
+            ${canEdit ? `<button class="btn btn-ghost btn-sm" onclick="modalEditarCliente(${c.id_cliente},'${esc(c.nombre)}','${esc(c.telefono||'')}')">✏️</button>` : ''}
+            ${state.rol==='admin' ? `<button class="btn btn-danger btn-sm" onclick="eliminarCliente(${c.id_cliente})">🗑</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+async function verCliente(idCliente) {
+  const c = state.clientes.find(x => x.id_cliente == idCliente);
+  if (!c) return;
+  const vehs = state.vehiculos.filter(v => v.id_cliente == idCliente);
+  const ords = state.ordenes.filter(o => o.id_cliente == idCliente);
+  const canEdit = state.rol !== 'consultor';
+
+  let html = `
+    <div class="detail-header">
+      <button class="back-btn" onclick="nav('clientes')">←</button>
+      <div>
+        <div class="page-title" style="font-family:var(--font-head);font-size:28px">${c.nombre}</div>
+        <div class="page-subtitle">📞 ${c.telefono || 'Sin teléfono'}</div>
+      </div>
+    </div>
+    <div class="section-grid">
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Vehículos</h3>
+          ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="modalNuevoVehiculo(${idCliente})">+ Vehículo</button>` : ''}
+        </div>
+        <table>
+          <thead><tr><th>Placas</th><th>Marca</th><th>Modelo</th><th>Año</th><th></th></tr></thead>
+          <tbody>`;
+
+  if (vehs.length === 0) {
+    html += `<tr><td colspan="5"><div class="empty-state"><div class="icon">🚗</div><p>Sin vehículos</p></div></td></tr>`;
+  } else {
+    vehs.forEach(v => {
+      html += `<tr>
+        <td class="fw-bold text-accent">${v.placas}</td>
+        <td>${v.marca||'—'}</td>
+        <td class="text-muted">${v.modelo||'—'}</td>
+        <td class="text-muted">${v.anio||'—'}</td>
+        <td>${canEdit ? `<button class="btn btn-primary btn-sm" onclick="modalNuevaOrden(${idCliente},${v.id_vehiculo})">+ Orden</button>` : ''}</td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>
+      <div class="table-card">
+        <div class="table-header"><h3>Órdenes</h3></div>
+        <table>
+          <thead><tr><th>Orden</th><th>Fecha</th><th>Estatus</th><th>Total</th><th></th></tr></thead>
+          <tbody>`;
+
+  if (ords.length === 0) {
+    html += `<tr><td colspan="5"><div class="empty-state"><div class="icon">📋</div><p>Sin órdenes</p></div></td></tr>`;
+  } else {
+    ords.forEach(o => {
+      html += `<tr>
+        <td><span class="chip">#${o.id_orden}</span></td>
+        <td class="text-muted">${o.fecha||'—'}</td>
+        <td>${badgeEstatus(o.estatus||'pendiente')}</td>
+        <td class="amount">${fmt(o.total)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="verOrden(${o.id_orden})">Ver</button></td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div></div>`;
+  setPage('Clientes', c.nombre);
+  $('content').innerHTML = html;
+}
+
+function modalNuevoCliente() {
+  modal(`
+    <div class="modal-header">
+      <h3>Nuevo cliente</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Nombre completo</label><input id="m-nombre" placeholder="Ej: Juan García" /></div>
+      <div class="field"><label>Teléfono</label><input id="m-tel" placeholder="Ej: 8112345678" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarCliente()">Guardar cliente</button>
+    </div>`);
+}
+
+async function guardarCliente() {
+  const nombre = $('m-nombre').value.trim();
+  const telefono = $('m-tel').value.trim();
+  if (!nombre) return;
+  await api('clientes.php', 'POST', { nombre, telefono });
+  closeModal();
+  toast('Cliente agregado correctamente');
+  await refreshData();
+  renderClientes();
+}
+
+function modalEditarCliente(id, nombre, telefono) {
+  modal(`
+    <div class="modal-header">
+      <h3>Editar cliente</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Nombre</label><input id="m-nombre" value="${nombre}" /></div>
+      <div class="field"><label>Teléfono</label><input id="m-tel" value="${telefono}" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="actualizarCliente(${id})">Actualizar</button>
+    </div>`);
+}
+
+async function actualizarCliente(id) {
+  await api('clientes.php', 'PUT', { id, nombre: $('m-nombre').value, telefono: $('m-tel').value });
+  closeModal(); toast('Cliente actualizado'); await refreshData(); renderClientes();
+}
+
+async function eliminarCliente(id) {
+  if (!confirm('¿Eliminar este cliente?')) return;
+  await api('clientes.php', 'DELETE', { id });
+  toast('Cliente eliminado', 'error'); await refreshData(); renderClientes();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ VEHÍCULOS ━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderVehiculos(filter = '') {
+  const canEdit = state.rol !== 'consultor';
+  setPage('Vehículos', `${state.vehiculos.length} registrados`);
+
+  const lista = filter
+    ? state.vehiculos.filter(v => (v.placas||'').toLowerCase().includes(filter.toLowerCase()) || (v.marca||'').toLowerCase().includes(filter.toLowerCase()))
+    : state.vehiculos;
+
+  let html = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Lista de vehículos</h3>
+        <div class="search-box">🔍 <input placeholder="Buscar…" oninput="renderVehiculos(this.value)" value="${filter}" /></div>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Placas</th><th>Marca</th><th>Modelo</th><th>Año</th><th>Cliente</th><th></th></tr></thead>
+        <tbody>`;
+
+  if (lista.length === 0) {
+    html += `<tr><td colspan="7"><div class="empty-state"><div class="icon">🚗</div><p>Sin vehículos</p></div></td></tr>`;
+  } else {
+    lista.forEach(v => {
+      const cl = state.clientes.find(c => c.id_cliente == v.id_cliente);
+      html += `<tr>
+        <td class="text-muted">#${v.id_vehiculo}</td>
+        <td class="fw-bold text-accent">${v.placas}</td>
+        <td>${v.marca||'—'}</td>
+        <td class="text-muted">${v.modelo||'—'}</td>
+        <td class="text-muted">${v.anio||'—'}</td>
+        <td>${cl ? `<span onclick="verCliente(${cl.id_cliente})" style="cursor:pointer;text-decoration:underline">${cl.nombre}</span>` : '—'}</td>
+        <td>${state.rol==='admin' ? `<button class="btn btn-danger btn-sm" onclick="eliminarVehiculo(${v.id_vehiculo})">🗑</button>` : ''}</td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+function modalNuevoVehiculo(idCliente) {
+  modal(`
+    <div class="modal-header">
+      <h3>Nuevo vehículo</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Placas</label><input id="m-placas" placeholder="ABC-123" /></div>
+        <div class="field"><label>Marca</label><input id="m-marca" placeholder="Toyota, Nissan…" /></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label>Modelo</label><input id="m-modelo" placeholder="Corolla, Sentra…" /></div>
+        <div class="field"><label>Año</label><input id="m-anio" type="number" placeholder="2020" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarVehiculo(${idCliente})">Guardar</button>
+    </div>`);
+}
+
+async function guardarVehiculo(idCliente) {
+  await api('vehiculos.php', 'POST', {
+    placas: $('m-placas').value,
+    marca:  $('m-marca').value,
+    modelo: $('m-modelo').value,
+    anio:   $('m-anio').value,
+    cliente: idCliente
+  });
+  closeModal(); toast('Vehículo registrado'); await refreshData(); verCliente(idCliente);
+}
+
+async function eliminarVehiculo(id) {
+  if (!confirm('¿Eliminar vehículo?')) return;
+  await api('vehiculos.php', 'DELETE', { id });
+  toast('Vehículo eliminado', 'error'); await refreshData(); renderVehiculos();
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ ÓRDENES ━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderOrdenes(filter = '') {
+  const canEdit = state.rol !== 'consultor';
+  setPage('Órdenes de servicio', `${state.ordenes.length} total`,
+    canEdit ? `<button class="btn btn-primary" onclick="modalNuevaOrden()">+ Nueva orden</button>` : '');
+
+  const lista = filter
+    ? state.ordenes.filter(o => String(o.id_orden).includes(filter) || (o.estatus||'').includes(filter))
+    : state.ordenes;
+
+  let html = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Todas las órdenes</h3>
+        <div class="search-box">🔍 <input placeholder="Filtrar…" oninput="renderOrdenes(this.value)" value="${filter}" /></div>
+      </div>
+      <table>
+        <thead><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Vehículo</th><th>Estatus</th><th>Total</th><th></th></tr></thead>
+        <tbody>`;
+
+  if (lista.length === 0) {
+    html += `<tr><td colspan="7"><div class="empty-state"><div class="icon">📋</div><p>Sin órdenes</p></div></td></tr>`;
+  } else {
+    lista.forEach(o => {
+      const cl = state.clientes.find(c => c.id_cliente == o.id_cliente);
+      const ve = state.vehiculos.find(v => v.id_vehiculo == o.id_vehiculo);
+      html += `<tr>
+        <td><span class="chip">#${o.id_orden}</span></td>
+        <td class="text-muted">${o.fecha||'—'}</td>
+        <td>${cl ? cl.nombre : '—'}</td>
+        <td class="text-accent">${ve ? ve.placas : '—'}</td>
+        <td>${badgeEstatus(o.estatus||'pendiente')}</td>
+        <td class="amount">${fmt(o.total)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="verOrden(${o.id_orden})">Ver</button></td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+async function verOrden(idOrden) {
+  // Asegurar que state.catalogo esté cargado
+  if (!state.catalogo || state.catalogo.length === 0) {
+    await refreshData();
+  }
+  
+  const o = state.ordenes.find(x => x.id_orden == idOrden);
+  if (!o) return;
+  const cl = state.clientes.find(c => c.id_cliente == o.id_cliente);
+  const ve = state.vehiculos.find(v => v.id_vehiculo == o.id_vehiculo);
+  const servs = state.servicios.filter(s => s.id_orden == idOrden);
+  const pags  = state.pagos.filter(p => p.id_orden == idOrden);
+  const canEdit = state.rol !== 'consultor';
+
+  const totalServs = servs.reduce((s, x) => s + Number(x.costo||0), 0);
+  const totalPags  = pags.reduce((s, x) => s + Number(x.monto||0), 0);
+  const saldo = totalServs - totalPags;
+
+  let html = `
+    <div class="detail-header">
+      <button class="back-btn" onclick="nav('ordenes')">←</button>
+      <div style="flex:1">
+        <div style="font-family:var(--font-head);font-size:32px;line-height:1">Orden <span class="text-accent">#${idOrden}</span></div>
+        <div class="page-subtitle">${o.fecha||'Sin fecha'} · ${cl ? cl.nombre : 'Sin cliente'}</div>
+      </div>
+      ${canEdit ? `
+        <div class="flex gap-2">
+          <select onchange="cambiarEstatus(${idOrden}, this.value)" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;font-family:var(--font-body)">
+            <option value="pendiente" ${o.estatus=='pendiente'?'selected':''}>Pendiente</option>
+            <option value="proceso"   ${o.estatus=='proceso'?'selected':''}>En proceso</option>
+            <option value="completada"${o.estatus=='completada'?'selected':''}>Completada</option>
+            <option value="cancelada" ${o.estatus=='cancelada'?'selected':''}>Cancelada</option>
+          </select>
+        </div>` : ''}
+    </div>
+
+    <div class="info-grid mb-3">
+      <div class="info-item"><div class="info-label">Cliente</div><div class="info-value">${cl ? cl.nombre : '—'}</div></div>
+      <div class="info-item"><div class="info-label">Teléfono</div><div class="info-value">${cl ? (cl.telefono||'—') : '—'}</div></div>
+      <div class="info-item"><div class="info-label">Vehículo</div><div class="info-value text-accent">${ve ? ve.placas : '—'}</div></div>
+      <div class="info-item"><div class="info-label">Marca/Modelo</div><div class="info-value">${ve ? (ve.marca+' '+(ve.modelo||'')) : '—'}</div></div>
+      <div class="info-item"><div class="info-label">Estatus</div><div class="info-value">${badgeEstatus(o.estatus||'pendiente')}</div></div>
+    </div>
+
+    <div class="section-grid">
+      <!-- SERVICIOS -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Servicios</h3>
+          ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="modalAgregarServicio(${idOrden})">+ Servicio</button>` : ''}
+        </div>
+        <table>
+          <thead><tr><th>Descripción</th><th>Costo</th></tr></thead>
+          <tbody>`;
+
+  if (servs.length === 0) {
+    html += `<tr><td colspan="2"><div class="empty-state"><div class="icon">🔧</div><p>Sin servicios</p></div></td></tr>`;
+  } else {
+    servs.forEach(s => {
+      html += `<tr><td>${s.descripcion||'—'}</td><td class="amount">${fmt(s.costo)}</td></tr>`;
+    });
+    html += `<tr style="background:rgba(255,255,255,.04)">
+      <td class="fw-bold">Total servicios</td>
+      <td class="amount">${fmt(totalServs)}</td>
+    </tr>`;
+  }
+
+  html += `</tbody></table></div>
+
+      <!-- PAGOS -->
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Pagos</h3>
+          ${canEdit ? `<button class="btn btn-primary btn-sm" onclick="modalRegistrarPago(${idOrden})">+ Pago</button>` : ''}
+        </div>
+        <table>
+          <thead><tr><th>Fecha</th><th>Monto</th><th>Método</th></tr></thead>
+          <tbody>`;
+
+  if (pags.length === 0) {
+    html += `<tr><td colspan="3"><div class="empty-state"><div class="icon">💳</div><p>Sin pagos</p></div></td></tr>`;
+  } else {
+    pags.forEach(p => {
+      html += `<tr><td class="text-muted">${p.fecha||'—'}</td><td class="amount">${fmt(p.monto)}</td><td>${p.metodo||'—'}</td></tr>`;
+    });
+    html += `<tr style="background:rgba(255,255,255,.04)">
+      <td class="fw-bold">Total pagado</td>
+      <td class="amount">${fmt(totalPags)}</td>
+      <td class="${saldo > 0 ? 'text-danger' : 'text-success'} fw-bold">${saldo > 0 ? 'Saldo: '+fmt(saldo) : '✓ Saldado'}</td>
+    </tr>`;
+  }
+
+  html += `</tbody></table></div></div>`;
+
+  setPage('Órdenes', `#${idOrden}`);
+  $('content').innerHTML = html;
+}
+
+function modalNuevaOrden(idCliente = null, idVehiculo = null) {
+  const clOpts = state.clientes.map(c => `<option value="${c.id_cliente}" ${c.id_cliente==idCliente?'selected':''}>${c.nombre}</option>`).join('');
+  const veOpts = state.vehiculos.map(v => `<option value="${v.id_vehiculo}" ${v.id_vehiculo==idVehiculo?'selected':''}>${v.placas} — ${v.marca||''}</option>`).join('');
+  const today = new Date().toISOString().split('T')[0];
+
+  modal(`
+    <div class="modal-header">
+      <h3>Nueva orden</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Cliente</label><select id="m-cli">${clOpts}</select></div>
+      <div class="field"><label>Vehículo</label><select id="m-veh">${veOpts}</select></div>
+      <div class="field-row">
+        <div class="field"><label>Fecha</label><input id="m-fecha" type="date" value="${today}" /></div>
+        <div class="field"><label>Estatus</label>
+          <select id="m-estatus">
+            <option value="pendiente">Pendiente</option>
+            <option value="proceso">En proceso</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarOrden()">Crear orden</button>
+    </div>`);
+}
+
+async function guardarOrden() {
+  const r = await api('ordenes.php', 'POST', {
+    cliente:  $('m-cli').value,
+    vehiculo: $('m-veh').value,
+    fecha:    $('m-fecha').value,
+    estatus:  $('m-estatus').value
+  });
+  closeModal(); toast('Orden creada'); await refreshData();
+  if (r.id) verOrden(r.id); else renderOrdenes();
+}
+
+async function cambiarEstatus(idOrden, estatus) {
+  await api('ordenes.php', 'PUT', { id: idOrden, estatus });
+  toast('Estatus actualizado'); await refreshData(); verOrden(idOrden);
+}
+
+function modalAgregarServicio(idOrden) {
+  const catOpts = state.catalogo.length > 0 
+    ? state.catalogo.map(s => `<option value="${s.id_servicio}" data-desc="${esc(s.descripcion)}" data-costo="${s.costo}">${s.descripcion} — ${fmt(s.costo)}</option>`).join('')
+    : '';
+  
+  modal(`
+    <div class="modal-header">
+      <h3>Agregar servicio</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      ${state.catalogo.length > 0 ? `
+      <div class="field">
+        <label>Del catálogo</label>
+        <select id="m-servicio" onchange="aplicarCatalogo(this)">
+          <option value="">— Seleccionar del catálogo —</option>
+          ${catOpts}
+        </select>
+      </div>
+      <div class="divider" style="margin:16px 0; height:1px; background:var(--border)"></div>
+      <p style="font-size:12px; color:var(--muted); text-align:center;">O ingresa manualmente:</p>` 
+      : '<p style="color:var(--warning); margin-bottom:16px;">⚠️ Catálogo vacío. Verifica la base de datos.</p>'}
+      <div class="field"><label>Descripción</label><input id="m-desc" placeholder="Descripción del servicio" /></div>
+      <div class="field"><label>Costo</label><input id="m-costo" type="number" placeholder="0.00" step="0.01" /></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarServicio(${idOrden})">Guardar</button>
+    </div>`);
+}
+
+function aplicarCatalogo(sel) {
+  const opt = sel.options[sel.selectedIndex];
+  if (!opt.value) return;
+  $('m-desc').value = opt.dataset.desc || opt.text.split(' — ')[0];
+  $('m-costo').value = opt.dataset.costo;
+}
+
+async function guardarServicio(idOrden) {
+  await api('servicios.php', 'POST', {
+    orden: idOrden,
+    descripcion: $('m-desc').value,
+    costo: $('m-costo').value
+  });
+  // Update total
+  const servs = state.servicios.filter(s => s.id_orden == idOrden);
+  const nuevoTotal = servs.reduce((s, x) => s + Number(x.costo||0), 0) + Number($('m-costo').value||0);
+  await api('ordenes.php', 'PUT', { id: idOrden, total: nuevoTotal });
+  closeModal(); toast('Servicio agregado'); await refreshData(); verOrden(idOrden);
+}
+
+function modalRegistrarPago(idOrden) {
+  const today = new Date().toISOString().split('T')[0];
+  modal(`
+    <div class="modal-header">
+      <h3>Registrar pago</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Monto</label><input id="m-monto" type="number" placeholder="0.00" /></div>
+        <div class="field"><label>Fecha</label><input id="m-fecha" type="date" value="${today}" /></div>
+      </div>
+      <div class="field"><label>Método de pago</label>
+        <select id="m-metodo">
+          <option>Efectivo</option>
+          <option>Tarjeta</option>
+          <option>Transferencia</option>
+          <option>Cheque</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarPago(${idOrden})">Registrar</button>
+    </div>`);
+}
+
+async function guardarPago(idOrden) {
+  await api('pagos.php', 'POST', {
+    orden:  idOrden,
+    monto:  $('m-monto').value,
+    fecha:  $('m-fecha').value,
+    metodo: $('m-metodo').value
+  });
+  closeModal(); toast('Pago registrado'); await refreshData(); verOrden(idOrden);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ PAGOS ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderPagos() {
+  const total = state.pagos.reduce((s, p) => s + Number(p.monto||0), 0);
+  setPage('Pagos', `Total cobrado: ${fmt(total)}`);
+
+  let html = `
+    <div class="stats-grid" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-label">Total cobrado</div>
+        <div class="stat-value" style="color:var(--success);font-size:24px">${fmt(total)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🧾</div>
+        <div class="stat-label">Transacciones</div>
+        <div class="stat-value">${state.pagos.length}</div>
+      </div>
+    </div>
+    <div class="table-card">
+      <div class="table-header"><h3>Historial de pagos</h3></div>
+      <table>
+        <thead><tr><th>ID</th><th>Orden</th><th>Fecha</th><th>Monto</th><th>Método</th></tr></thead>
+        <tbody>`;
+
+  if (state.pagos.length === 0) {
+    html += `<tr><td colspan="5"><div class="empty-state"><div class="icon">💳</div><p>Sin pagos registrados</p></div></td></tr>`;
+  } else {
+    state.pagos.forEach(p => {
+      html += `<tr>
+        <td class="text-muted">#${p.id_pago}</td>
+        <td><span class="chip">#${p.id_orden}</span></td>
+        <td class="text-muted">${p.fecha||'—'}</td>
+        <td class="amount">${fmt(p.monto)}</td>
+        <td>${p.metodo||'—'}</td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ HISTORIAL ━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderHistorial(filter = '') {
+  setPage('Historial de órdenes', 'Órdenes completadas y finalizadas');
+
+  // Filtrar solo órdenes completadas
+  const completadas = state.ordenes.filter(o => o.estatus === 'completada');
+  
+  const lista = filter
+    ? completadas.filter(o => String(o.id_orden).includes(filter) || (o.fecha||'').includes(filter))
+    : completadas;
+
+  let html = `
+    <div class="table-card">
+      <div class="table-header">
+        <h3>Órdenes completadas</h3>
+        <div class="search-box">🔍 <input placeholder="Buscar por orden o fecha…" oninput="renderHistorial(this.value)" value="${filter}" /></div>
+      </div>
+      <table>
+        <thead><tr><th>Orden</th><th>Fecha</th><th>Cliente</th><th>Vehículo</th><th>Total</th><th></th></tr></thead>
+        <tbody>`;
+
+  if (lista.length === 0) {
+    html += `<tr><td colspan="6"><div class="empty-state"><div class="icon">📜</div><p>Sin órdenes completadas</p></div></td></tr>`;
+  } else {
+    lista.forEach(o => {
+      const cl = state.clientes.find(c => c.id_cliente == o.id_cliente);
+      const ve = state.vehiculos.find(v => v.id_vehiculo == o.id_vehiculo);
+      html += `<tr>
+        <td><span class="chip">#${o.id_orden}</span></td>
+        <td class="text-muted">${o.fecha||'—'}</td>
+        <td>${cl ? cl.nombre : '—'}</td>
+        <td class="text-accent">${ve ? ve.placas : '—'}</td>
+        <td class="amount">${fmt(o.total)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="verOrden(${o.id_orden})">Ver detalles</button></td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ CATÁLOGO ━━━━━━━━━━━━━━━━━━━━━━━ */
+function renderCatalogo() {
+  setPage('Catálogo de servicios', `${state.catalogo.length} servicios disponibles`);
+
+  let html = `
+    <div class="table-card">
+      <div class="table-header"><h3>Servicios del catálogo</h3></div>
+      <table>
+        <thead><tr><th>ID</th><th>Descripción</th><th>Precio</th></tr></thead>
+        <tbody>`;
+
+  if (state.catalogo.length === 0) {
+    html += `<tr><td colspan="3"><div class="empty-state"><div class="icon">🗂️</div><p>Catálogo vacío</p></div></td></tr>`;
+  } else {
+    state.catalogo.forEach(s => {
+      html += `<tr>
+        <td class="text-muted">#${s.id_servicio}</td>
+        <td>${s.descripcion}</td>
+        <td class="amount">${fmt(s.costo)}</td>
+      </tr>`;
+    });
+  }
+
+  html += `</tbody></table></div>`;
+  $('content').innerHTML = html;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━ UTILS ━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+function esc(s) { return String(s||'').replace(/'/g, "\\'").replace(/"/g, '&quot;'); }
+</script>
+</body>
+</html>
